@@ -1,59 +1,18 @@
 # Core Dependencies
-fastapi==0.109.0
-uvicorn[standard]==0.27.0
-pydantic==2.5.3
-pydantic-settings==2.1.0
-python-dotenv==1.0.0
-
-# MCP Protocol
-mcp==0.9.0
-
-# LLM and AI
-openai==1.10.0
-anthropic==0.18.0
-langchain==0.1.4
-langchain-community==0.0.16
-langchain-openai==0.0.5
-
-# Vector Store and Embeddings
-chromadb==0.4.22
-sentence-transformers==2.3.1
-faiss-cpu==1.7.4
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+python-dotenv>=1.0.0
 
 # API Clients
-requests==2.31.0
-httpx==0.26.0
-aiohttp==3.9.1
-
-# Data Processing
-numpy==1.26.3
-pandas==2.1.4
-
-# Code Analysis
-tree-sitter==0.21.0
-tree-sitter-python==0.21.0
-gitpython==3.1.41
-ast-grep-py==0.20.0
-
-# Repository Analysis
-lizard==1.17.10
-radon==6.0.1
-pygments==2.17.2
+requests>=2.31.0
+httpx>=0.26.0
 
 # Utilities
-python-json-logger==2.0.7
-rich==13.7.0
-typer==0.9.0
-pyyaml==6.0.1
+python-json-logger>=2.0.7
+rich>=13.7.0
 
 # Testing
-pytest==7.4.4
-pytest-asyncio==0.23.3
-pytest-cov==4.1.0
-httpx-mock==0.15.0
-
-# Development
-black==24.1.1
-flake8==7.0.0
-mypy==1.8.0
-isort==5.13.2
+pytest>=7.4.4
+pytest-asyncio>=0.23.3
