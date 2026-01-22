@@ -5,8 +5,6 @@ from enum import Enum
 
 from mcp_servers.datadog_server import datadog_server
 from mcp_servers.postman_server import postman_server
-from agents.repo_mapper import repo_mapper
-from rag.retriever import context_retriever
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -16,7 +14,6 @@ class QueryType(Enum):
     """Types of queries the intelligence agent can handle."""
     MONITORING = "monitoring"
     API_TESTING = "api_testing"
-    CODE_ANALYSIS = "code_analysis"
     GENERAL = "general"
     MULTI_DOMAIN = "multi_domain"
 
@@ -33,8 +30,6 @@ class IntelligenceAgent:
         """Initialize the intelligence agent."""
         self.datadog = datadog_server
         self.postman = postman_server
-        self.repo_mapper = repo_mapper
-        self.retriever = context_retriever
         
         self.query_history: List[Dict[str, Any]] = []
         
@@ -67,8 +62,6 @@ class IntelligenceAgent:
                 response = await self._handle_monitoring_query(query, context)
             elif query_type == QueryType.API_TESTING:
                 response = await self._handle_api_testing_query(query, context)
-            elif query_type == QueryType.CODE_ANALYSIS:
-                response = await self._handle_code_analysis_query(query, context)
             elif query_type == QueryType.MULTI_DOMAIN:
                 response = await self._handle_multi_domain_query(query, context)
             else:
@@ -76,9 +69,6 @@ class IntelligenceAgent:
             
             # Add to history
             self._add_to_history(query, response, query_type)
-            
-            # Enhance with retrieved context
-            response = self._enhance_with_context(query, response)
             
             return response
             
@@ -120,20 +110,10 @@ class IntelligenceAgent:
             1 for keyword in api_keywords if keyword in query_lower
         )
         
-        # Check for code analysis keywords
-        code_keywords = [
-            "repository", "repo", "code", "function", "class",
-            "file", "dependency", "structure"
-        ]
-        code_score = sum(
-            1 for keyword in code_keywords if keyword in query_lower
-        )
-        
         # Determine type based on scores
         scores = {
             QueryType.MONITORING: monitoring_score,
-            QueryType.API_TESTING: api_score,
-            QueryType.CODE_ANALYSIS: code_score
+            QueryType.API_TESTING: api_score
         }
         
         max_score = max(scores.values())
@@ -181,39 +161,6 @@ class IntelligenceAgent:
             "summary": self._generate_api_testing_summary(response)
         }
     
-    async def _handle_code_analysis_query(
-        self,
-        query: str,
-        context: Optional[Dict[str, Any]]
-    ) -> Dict[str, Any]:
-        """Handle code analysis queries via repository mapper."""
-        logger.info("Routing to repository mapper")
-        
-        # Check if we need to analyze first
-        repo_path = context.get("repo_path") if context else None
-        
-        if repo_path:
-            analysis = self.repo_mapper.analyze_repository(repo_path)
-            query_result = self.repo_mapper.query_repository(query)
-            
-            return {
-                "query_type": "code_analysis",
-                "source": "repo_mapper",
-                "response": query_result,
-                "analysis": analysis,
-                "summary": analysis.get("summary", "")
-            }
-        else:
-            # Just query existing knowledge
-            query_result = self.repo_mapper.query_repository(query)
-            
-            return {
-                "query_type": "code_analysis",
-                "source": "repo_mapper",
-                "response": query_result,
-                "summary": "Repository query completed"
-            }
-    
     async def _handle_multi_domain_query(
         self,
         query: str,
@@ -230,9 +177,6 @@ class IntelligenceAgent:
         
         if "api" in query.lower() or "postman" in query.lower():
             responses["api_testing"] = await self.postman.handle_query(query, context)
-        
-        if "code" in query.lower() or "repo" in query.lower():
-            responses["code_analysis"] = self.repo_mapper.query_repository(query)
         
         # Combine insights
         combined_summary = self._combine_multi_domain_responses(responses)
@@ -252,40 +196,12 @@ class IntelligenceAgent:
         """Handle general queries."""
         logger.info("Handling general query")
         
-        # Try to retrieve relevant context
-        retrieved_context = self.retriever.retrieve_with_context(query)
-        
         return {
             "query_type": "general",
             "query": query,
-            "context": retrieved_context,
             "suggestions": self._generate_suggestions(),
-            "summary": "General query processed. Consider being more specific about monitoring, API testing, or code analysis."
+            "summary": "General query processed. Consider being more specific about monitoring or API testing."
         }
-    
-    def _enhance_with_context(
-        self,
-        query: str,
-        response: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """Enhance response with additional context from RAG."""
-        # Retrieve relevant context
-        context_results = self.retriever.retrieve(query, top_k=3)
-        
-        if context_results:
-            response["additional_context"] = {
-                "retrieved_documents": len(context_results),
-                "relevant_info": [
-                    {
-                        "content": r.get("content", "")[:200],
-                        "score": r.get("score", 0),
-                        "source": r.get("metadata", {}).get("source", "unknown")
-                    }
-                    for r in context_results[:3]
-                ]
-            }
-        
-        return response
     
     def _generate_monitoring_summary(self, response: Dict[str, Any]) -> str:
         """Generate summary for monitoring responses."""
@@ -332,8 +248,7 @@ class IntelligenceAgent:
         """Generate query suggestions."""
         return [
             "Try: 'Show me CPU usage for the last hour' (Monitoring)",
-            "Try: 'List all Postman collections' (API Testing)",
-            "Try: 'Analyze the repository structure' (Code Analysis)"
+            "Try: 'List all Postman collections' (API Testing)"
         ]
     
     def _add_to_history(

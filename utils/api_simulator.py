@@ -188,10 +188,7 @@ class APISimulator:
         logger.info(f"Simulated DataDog monitors (returned {len(monitors)} monitors)")
         return monitors
     
-   3457",
-                    "createdAt": "2024-01-12T11:00:00.000Z",
-                    "updatedAt": "2024-01-21T16:45:00.000Z"
-                }, def simulate_postman_collections(self) -> Dict[str, Any]:
+    def simulate_postman_collections(self) -> Dict[str, Any]:
         """
         Simulate Postman collections list response.
         
@@ -214,7 +211,10 @@ class APISimulator:
                     "id": "coll_123457",
                     "name": "User Management API",
                     "owner": "12345",
-                    "uid": "12345-coll_12
+                    "uid": "12345-coll_123457",
+                    "createdAt": "2024-01-12T11:00:00.000Z",
+                    "updatedAt": "2024-01-21T16:45:00.000Z"
+                },
                 {
                     "id": "coll_123458",
                     "name": "Payment Processing",
